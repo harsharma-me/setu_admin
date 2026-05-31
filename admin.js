@@ -96,7 +96,8 @@ window.showSection = (sectionId, element) => {
     const titles = {
         'live-sos': 'Live SOS Monitoring',
         'users': 'User Management',
-        'notifications': 'Broadcast Center'
+        'notifications': 'Broadcast Center',
+        'updates': 'App Update Management'
     };
     document.getElementById('section-title').innerText = titles[sectionId] || 'Dashboard';
 
@@ -238,3 +239,40 @@ document.getElementById('user-search')?.addEventListener('input', (e) => {
     tableBody.innerHTML = '';
     filtered.forEach(u => renderUserRow(u, u.id));
 });
+
+// --- APP UPDATES ---
+window.pushUpdate = async () => {
+    const versionCode = document.getElementById('update-version-code').value;
+    const versionName = document.getElementById('update-version-name').value;
+    const updateUrl = document.getElementById('update-url').value;
+    const updateNotes = document.getElementById('update-notes').value;
+    const isForce = document.getElementById('update-force').checked;
+
+    if (!versionCode || !versionName || !updateUrl) {
+        alert("Please fill in version and URL!");
+        return;
+    }
+
+    try {
+        await addDoc(collection(db, "app_updates"), {
+            versionCode: parseInt(versionCode),
+            versionName: versionName,
+            updateUrl: updateUrl,
+            updateNotes: updateNotes,
+            forceUpdate: isForce,
+            timestamp: serverTimestamp()
+        });
+
+        alert("App update info pushed successfully!");
+
+        // Reset form
+        document.getElementById('update-version-code').value = '';
+        document.getElementById('update-version-name').value = '';
+        document.getElementById('update-url').value = '';
+        document.getElementById('update-notes').value = '';
+        document.getElementById('update-force').checked = false;
+    } catch (e) {
+        console.error("Error pushing update:", e);
+        alert("Failed to push update. Check console.");
+    }
+};
